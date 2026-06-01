@@ -1,0 +1,2042 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartPlanner AI</title>
+    <link rel="icon" type="image/png" href="SmartPlanner AI imge.png">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        transition:
+          background 0.3s,
+          color 0.3s;
+      }
+      body.dark-mode {
+        background: #0f172a;
+        color: #f8fafc;
+      }
+      body.light-mode {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e2e8f0 100%);
+        color: #1e293b;
+      }
+      .glass {
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      body.dark-mode .glass {
+        background: rgba(30, 41, 59, 0.7);
+        border-color: rgba(148, 163, 184, 0.1);
+      }
+      body.light-mode .glass {
+        background: rgba(255, 255, 255, 0.85);
+        border-color: rgba(148, 163, 184, 0.3);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+      .btn-primary:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+      }
+      body.light-mode .btn-primary {
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      }
+      #sidebar {
+        background: #1e293b !important;
+      }
+      body.light-mode #sidebar {
+        background: #ffffff !important;
+        border-right: 1px solid #e2e8f0 !important;
+      }
+      input,
+      textarea,
+      select {
+        border-radius: 8px;
+        padding: 10px 14px;
+        outline: none;
+        transition: all 0.2s;
+      }
+      body.dark-mode input,
+      body.dark-mode textarea,
+      body.dark-mode select {
+        background: #1e293b;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        color: #f8fafc;
+      }
+      body.light-mode input,
+      body.light-mode textarea,
+      body.light-mode select {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #1e293b;
+      }
+      input:focus,
+      textarea:focus,
+      select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+      }
+      .sidebar-item {
+        transition: all 0.2s;
+        cursor: pointer;
+        padding: 10px 12px;
+        border-radius: 8px;
+      }
+      body.dark-mode .sidebar-item:hover {
+        background: rgba(37, 99, 235, 0.15);
+      }
+      body.light-mode .sidebar-item:hover {
+        background: rgba(59, 130, 246, 0.1);
+      }
+      .sidebar-item.active {
+        border-right: 3px solid #2563eb;
+        background: rgba(37, 99, 235, 0.1);
+      }
+      .task-card {
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+      .task-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeOut {
+        from {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+      .animate-fade-up {
+        animation: fadeUp 0.5s ease forwards;
+      }
+      #splash-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeOut 0.6s ease forwards;
+        animation-delay: 2.2s;
+        pointer-events: none;
+      }
+      body.dark-mode #splash-screen {
+        background: linear-gradient(135deg, #0f172a, #1e293b, #0f172a);
+      }
+      body.light-mode #splash-screen {
+        background: linear-gradient(135deg, #e2e8f0, #f1f5f9, #e2e8f0);
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+        animation: fadeUp 0.3s ease;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+      body.dark-mode .toast {
+        background: #1e293b;
+        color: #f8fafc;
+        border-left: 4px solid #2563eb;
+      }
+      body.light-mode .toast {
+        background: #ffffff;
+        color: #1e293b;
+        border-left: 4px solid #3b82f6;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+      .notification-badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        background: #ef4444;
+        color: white;
+        font-size: 10px;
+        font-weight: bold;
+        border-radius: 50%;
+        width: 16px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .ai-message {
+        margin-bottom: 12px;
+        padding: 12px;
+        border-radius: 12px;
+        max-width: 85%;
+      }
+      .ai-user {
+        background: #2563eb;
+        color: white;
+        margin-left: auto;
+      }
+      body.dark-mode .ai-bot {
+        background: #1e293b;
+        border: 1px solid #334155;
+      }
+      body.light-mode .ai-bot {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+      }
+      .timer-preset {
+        background: #334155;
+        color: #f8fafc;
+        transition: all 0.2s;
+      }
+      .timer-preset:hover {
+        background: #475569;
+        transform: scale(1.02);
+      }
+      body.light-mode .timer-preset {
+        background: #e2e8f0;
+        color: #1e293b;
+      }
+      body.light-mode .timer-preset:hover {
+        background: #cbd5e1;
+      }
+    </style>
+  </head>
+  <body class="dark-mode">
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen">
+      <div class="text-center">
+        <div
+          class="w-24 h-24 rounded-2xl btn-primary flex items-center justify-center mx-auto mb-4 shadow-lg"
+        >
+          <i data-lucide="zap" class="w-12 h-12 text-white"></i>
+        </div>
+        <h1
+          class="text-4xl font-bold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent"
+        >
+          SmartPlanner AI
+        </h1>
+        <p class="text-slate-500 mt-2">
+          Your Intelligent Productivity Companion
+        </p>
+      </div>
+    </div>
+
+    <!-- LOGIN PAGE -->
+    <div
+      id="auth-container"
+      class="min-h-screen flex items-center justify-center p-4"
+      style="height: 100vh"
+    >
+      <div class="glass rounded-2xl p-8 w-full max-w-md animate-fade-up">
+        <div id="login-view">
+          <div class="text-center mb-8">
+            <div
+              class="w-16 h-16 rounded-2xl btn-primary flex items-center justify-center mx-auto mb-4"
+            >
+              <i data-lucide="zap" class="w-8 h-8 text-white"></i>
+            </div>
+            <h2 class="text-2xl font-bold">Welcome Back</h2>
+            <p class="text-slate-500 mt-1">Sign in to continue</p>
+          </div>
+          <div class="space-y-4">
+            <input
+              type="email"
+              id="login-email"
+              placeholder="Email"
+              class="w-full"
+            /><input
+              type="password"
+              id="login-password"
+              placeholder="Password"
+              class="w-full"
+            /><button
+              id="login-btn"
+              class="btn-primary w-full py-2.5 rounded-lg font-medium"
+            >
+              Login
+            </button>
+            <p class="text-center text-sm">
+              No account?
+              <button id="switch-signup" class="text-blue-500 hover:underline">
+                Sign up
+              </button>
+            </p>
+          </div>
+        </div>
+        <div id="signup-view" class="hidden">
+          <div class="text-center mb-8">
+            <div
+              class="w-16 h-16 rounded-2xl btn-primary flex items-center justify-center mx-auto mb-4"
+            >
+              <i data-lucide="zap" class="w-8 h-8 text-white"></i>
+            </div>
+            <h2 class="text-2xl font-bold">Create Account</h2>
+            <p class="text-slate-500 mt-1">Start your journey</p>
+          </div>
+          <div class="space-y-4">
+            <input
+              type="text"
+              id="signup-name"
+              placeholder="Full Name"
+              class="w-full"
+            /><input
+              type="email"
+              id="signup-email"
+              placeholder="Email"
+              class="w-full"
+            /><input
+              type="password"
+              id="signup-password"
+              placeholder="Password (min 8 chars)"
+              class="w-full"
+            /><input
+              type="password"
+              id="signup-confirm"
+              placeholder="Confirm Password"
+              class="w-full"
+            /><button
+              id="signup-btn"
+              class="btn-primary w-full py-2.5 rounded-lg font-medium"
+            >
+              Sign Up
+            </button>
+            <p class="text-center text-sm">
+              Already have an account?
+              <button id="switch-login" class="text-blue-500 hover:underline">
+                Login
+              </button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div
+      id="app"
+      class="hidden"
+      style="height: 100vh; display: flex; flex-direction: column"
+    >
+      <div class="flex h-full">
+        <!-- Sidebar -->
+        <aside
+          id="sidebar"
+          class="w-64 h-full flex flex-col shrink-0 fixed z-50 -translate-x-full lg:translate-x-0 transition-all"
+        >
+          <div class="p-5 border-b border-slate-700/50">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-9 h-9 rounded-lg btn-primary flex items-center justify-center"
+              >
+                <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+              </div>
+              <span class="font-bold text-lg">SmartPlanner AI</span>
+            </div>
+          </div>
+          <nav class="flex-1 p-3 space-y-1 overflow-auto">
+            <div
+              class="sidebar-item active flex items-center gap-3 cursor-pointer"
+              data-view="dashboard"
+            >
+              <i
+                data-lucide="layout-dashboard"
+                class="w-4 h-4 text-blue-500"
+              ></i
+              ><span>Dashboard</span>
+            </div>
+            <div
+              class="sidebar-item flex items-center gap-3 cursor-pointer"
+              data-view="tasks"
+            >
+              <i data-lucide="check-square" class="w-4 h-4"></i
+              ><span>Tasks</span>
+            </div>
+            <div
+              class="sidebar-item flex items-center gap-3 cursor-pointer"
+              data-view="projects"
+            >
+              <i data-lucide="folder" class="w-4 h-4"></i><span>Projects</span>
+            </div>
+            <div
+              class="sidebar-item flex items-center gap-3 cursor-pointer"
+              data-view="calendar"
+            >
+              <i data-lucide="calendar" class="w-4 h-4"></i
+              ><span>Calendar</span>
+            </div>
+            <div
+              class="sidebar-item flex items-center gap-3 cursor-pointer"
+              data-view="analytics"
+            >
+              <i data-lucide="bar-chart-2" class="w-4 h-4"></i
+              ><span>Analytics</span>
+            </div>
+            <div
+              class="sidebar-item flex items-center gap-3 cursor-pointer"
+              data-view="focus"
+            >
+              <i data-lucide="target" class="w-4 h-4"></i
+              ><span>Focus Mode</span>
+            </div>
+            <div
+              class="sidebar-item flex items-center gap-3 cursor-pointer"
+              data-view="ai"
+            >
+              <i data-lucide="sparkles" class="w-4 h-4"></i
+              ><span>AI Assistant</span>
+            </div>
+            <div
+              class="sidebar-item flex items-center gap-3 cursor-pointer"
+              data-view="settings"
+            >
+              <i data-lucide="settings" class="w-4 h-4"></i
+              ><span>Settings</span>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-700/50">
+              <p class="px-3 text-xs text-slate-500 uppercase">Workspaces</p>
+
+              <div
+                class="sidebar-item flex items-center gap-3 cursor-pointer"
+                data-workspace="personal"
+              >
+                <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                <span>Personal</span>
+              </div>
+              <div
+                class="sidebar-item flex items-center gap-3 cursor-pointer"
+                data-workspace="work"
+              >
+                <div class="w-3 h-3 rounded-full bg-purple-500"></div>
+                <span>Work</span>
+              </div>
+            </div>
+          </nav>
+          <div class="p-4 border-t border-slate-700/50">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white"
+                id="user-avatar"
+              >
+                U
+              </div>
+              <div class="flex-1">
+                <p id="user-name-sidebar" class="text-sm font-medium">User</p>
+                <p class="text-xs text-slate-500">Pro Plan</p>
+              </div>
+              <button
+                onclick="window.showLogoutConfirm()"
+                class="text-slate-400 hover:text-white transition"
+              >
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 h-full overflow-auto ml-0 lg:ml-64">
+          <header
+            class="sticky top-0 z-40 glass px-4 md:px-6 py-3 flex items-center justify-between"
+          >
+            <button
+              id="menu-toggle"
+              class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="relative flex-1 max-w-md mx-4">
+              <i
+                data-lucide="search"
+                class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              ></i
+              ><input
+                id="search-input"
+                type="text"
+                placeholder="Search tasks..."
+                class="pl-9 pr-4 py-2 text-sm rounded-lg w-full"
+              />
+            </div>
+            <div class="flex items-center gap-3">
+              <button
+                id="add-task-btn"
+                class="btn-primary px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i
+                ><span class="hidden sm:inline">New Task</span>
+              </button>
+              <div class="relative">
+                <button
+                  id="notifications-btn"
+                  class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 relative"
+                >
+                  <i data-lucide="bell" class="w-5 h-5"></i>
+                </button>
+                <div id="notification-badge" class="notification-badge hidden">
+                  0
+                </div>
+              </div>
+              <div
+                id="theme-toggle"
+                class="relative w-12 h-6 rounded-full bg-slate-300 dark:bg-slate-700 flex items-center px-1 cursor-pointer transition"
+              >
+                <div
+                  id="theme-knob"
+                  class="w-4 h-4 rounded-full bg-white shadow-md transition-transform transform translate-x-0"
+                ></div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Notifications Panel -->
+          <div
+            id="notifications-panel"
+            class="fixed top-16 right-4 z-50 glass rounded-xl w-80 max-h-96 overflow-y-auto hidden shadow-2xl"
+          >
+            <div class="sticky top-0 p-4 border-b border-slate-700/50">
+              <div class="flex justify-between items-center">
+                <h3 class="font-semibold">Notifications</h3>
+                <button
+                  onclick="window.closeNotificationsPanel()"
+                  class="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <div id="notifications-list" class="p-4 space-y-2">
+              <p class="text-center text-slate-500 text-sm py-4">
+                No notifications
+              </p>
+            </div>
+            <div class="p-3 border-t border-slate-700/50">
+              <button
+                onclick="window.clearAllNotifications()"
+                class="text-xs text-blue-500 w-full text-center"
+              >
+                Clear all
+              </button>
+            </div>
+          </div>
+
+          <div id="view-container" class="p-4 md:p-6">
+            <!-- DASHBOARD -->
+            <div id="view-dashboard" class="view-content">
+              <div class="mb-6">
+                <h1 id="welcome-heading" class="text-2xl md:text-3xl font-bold">
+                  Welcome back 👋
+                </h1>
+                <p class="text-slate-500 mt-1">
+                  Here's your productivity overview for today
+                </p>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="glass rounded-xl p-4">
+                  <div class="flex justify-between items-center mb-2">
+                    <div
+                      class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center"
+                    >
+                      <i
+                        data-lucide="check-circle"
+                        class="w-5 h-5 text-blue-500"
+                      ></i>
+                    </div>
+                    <span class="text-xs text-green-500">+12%</span>
+                  </div>
+                  <p id="stat-completed" class="text-2xl font-bold">0</p>
+                  <p class="text-xs text-slate-500">Completed Today</p>
+                </div>
+                <div class="glass rounded-xl p-4">
+                  <div class="flex justify-between items-center mb-2">
+                    <div
+                      class="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center"
+                    >
+                      <i
+                        data-lucide="clock"
+                        class="w-5 h-5 text-yellow-500"
+                      ></i>
+                    </div>
+                    <span id="urgent-badge" class="text-xs text-yellow-500"
+                      >0 urgent</span
+                    >
+                  </div>
+                  <p id="stat-pending" class="text-2xl font-bold">0</p>
+                  <p class="text-xs text-slate-500">Pending Tasks</p>
+                </div>
+                <div class="glass rounded-xl p-4">
+                  <div class="flex justify-between items-center mb-2">
+                    <div
+                      class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center"
+                    >
+                      <i
+                        data-lucide="folder"
+                        class="w-5 h-5 text-purple-500"
+                      ></i>
+                    </div>
+                    <span class="text-xs text-slate-500">active</span>
+                  </div>
+                  <p id="stat-projects" class="text-2xl font-bold">0</p>
+                  <p class="text-xs text-slate-500">Active Projects</p>
+                </div>
+                <div class="glass rounded-xl p-4">
+                  <div class="flex justify-between items-center mb-2">
+                    <div
+                      class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center"
+                    >
+                      <i
+                        data-lucide="trending-up"
+                        class="w-5 h-5 text-cyan-500"
+                      ></i>
+                    </div>
+                    <span id="productivity-trend" class="text-xs text-green-500"
+                      >↑0%</span
+                    >
+                  </div>
+                  <p id="productivity-score" class="text-2xl font-bold">
+                    0<span class="text-sm">%</span>
+                  </p>
+                  <p class="text-xs text-slate-500">Productivity Score</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="lg:col-span-2 glass rounded-xl p-5">
+                  <div class="flex justify-between mb-4">
+                    <h2 class="font-semibold">Today's Tasks</h2>
+                    <button
+                      class="text-xs text-blue-500"
+                      onclick="window.switchView('tasks')"
+                    >
+                      View All
+                    </button>
+                  </div>
+                  <div id="dashboard-tasks" class="space-y-3">
+                    <p class="text-center text-slate-500 py-8">
+                      No tasks yet. Create your first task!
+                    </p>
+                  </div>
+                </div>
+                <div class="glass rounded-xl p-5">
+                  <div class="flex items-center gap-2 mb-4">
+                    <i
+                      data-lucide="sparkles"
+                      class="w-5 h-5 text-purple-500"
+                    ></i>
+                    <h2 class="font-semibold">AI Insights</h2>
+                  </div>
+                  <div id="ai-insights" class="space-y-3">
+                    <div
+                      class="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20"
+                    >
+                      <p class="text-xs text-blue-500 font-medium">
+                        Schedule Optimization
+                      </p>
+                      <p class="text-xs">
+                        Your most productive hours are 9-11 AM. Schedule
+                        high-priority tasks then.
+                      </p>
+                    </div>
+                    <div
+                      class="p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20"
+                    >
+                      <p class="text-xs text-yellow-500 font-medium">
+                        Deadline Alert
+                      </p>
+                      <p class="text-xs">
+                        You have tasks approaching due dates. Review priorities.
+                      </p>
+                    </div>
+                    <div
+                      class="p-3 rounded-lg bg-green-500/10 border border-green-500/20"
+                    >
+                      <p class="text-xs text-green-500 font-medium">
+                        Great Progress!
+                      </p>
+                      <p class="text-xs">Keep up the momentum!</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="glass rounded-xl p-5 mt-4">
+                <h2 class="font-semibold mb-4">Weekly Progress</h2>
+                <div id="weekly-chart" class="flex items-end gap-2 h-32"></div>
+              </div>
+            </div>
+
+            <!-- TASKS VIEW -->
+            <div id="view-tasks" class="view-content hidden">
+              <h1 class="text-2xl font-bold mb-4">All Tasks</h1>
+              <div id="tasks-list" class="space-y-2"></div>
+            </div>
+
+            <!-- PROJECTS VIEW -->
+            <div id="view-projects" class="view-content hidden">
+              <div class="flex justify-between items-center mb-4">
+                <h1 class="text-2xl font-bold">Projects</h1>
+                <button
+                  id="add-project-btn"
+                  class="btn-primary px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2"
+                >
+                  <i data-lucide="plus" class="w-4 h-4"></i>New Project
+                </button>
+              </div>
+              <div
+                id="projects-list"
+                class="grid grid-cols-1 md:grid-cols-2 gap-4"
+              ></div>
+            </div>
+
+            <!-- CALENDAR VIEW -->
+            <div id="view-calendar" class="view-content hidden">
+              <h1 class="text-2xl font-bold mb-4">Calendar</h1>
+              <div class="glass rounded-xl p-5">
+                <div
+                  class="grid grid-cols-7 gap-1 text-center text-sm font-medium text-slate-500 mb-2"
+                >
+                  <div>Sun</div>
+                  <div>Mon</div>
+                  <div>Tue</div>
+                  <div>Wed</div>
+                  <div>Thu</div>
+                  <div>Fri</div>
+                  <div>Sat</div>
+                </div>
+                <div id="calendar-days" class="grid grid-cols-7 gap-1"></div>
+              </div>
+            </div>
+
+            <!-- ANALYTICS VIEW -->
+            <div id="view-analytics" class="view-content hidden">
+              <h1 class="text-2xl font-bold mb-4">Analytics</h1>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="glass rounded-xl p-5">
+                  <h3 class="font-semibold mb-3">Tasks by Priority</h3>
+                  <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                      <span>High Priority</span
+                      ><span id="analytics-high" class="font-bold text-red-500"
+                        >0</span
+                      >
+                    </div>
+                    <div class="flex justify-between items-center">
+                      <span>Medium Priority</span
+                      ><span
+                        id="analytics-medium"
+                        class="font-bold text-yellow-500"
+                        >0</span
+                      >
+                    </div>
+                    <div class="flex justify-between items-center">
+                      <span>Low Priority</span
+                      ><span id="analytics-low" class="font-bold text-green-500"
+                        >0</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div class="glass rounded-xl p-5">
+                  <h3 class="font-semibold mb-3">Completion Rate</h3>
+                  <div class="relative pt-4">
+                    <div
+                      class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-4"
+                    >
+                      <div
+                        id="completion-bar"
+                        class="bg-gradient-to-r from-blue-500 to-purple-500 h-4 rounded-full transition-all"
+                        style="width: 0%"
+                      ></div>
+                    </div>
+                    <p
+                      id="completion-percent"
+                      class="text-center mt-3 text-2xl font-bold"
+                    >
+                      0%
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- FOCUS MODE -->
+            <div id="view-focus" class="view-content hidden">
+              <div class="max-w-md mx-auto text-center py-12">
+                <h1 class="text-2xl font-bold">Focus Mode</h1>
+                <p class="text-slate-500 mb-8">Pomodoro Timer — Stay focused</p>
+                <div class="glass rounded-2xl p-8 mb-6">
+                  <p
+                    id="timer-display"
+                    class="text-6xl font-mono font-bold mb-6"
+                  >
+                    25:00
+                  </p>
+                  <div class="flex gap-3 justify-center">
+                    <button
+                      id="timer-start"
+                      class="btn-primary px-6 py-2 rounded-lg text-white font-medium"
+                    >
+                      Start</button
+                    ><button
+                      id="timer-reset"
+                      class="px-6 py-2 rounded-lg bg-slate-600 hover:bg-slate-500 text-white font-medium transition"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+                <div class="flex gap-3 justify-center">
+                  <button
+                    class="timer-preset px-4 py-2 rounded-lg font-medium transition"
+                    data-mins="25"
+                  >
+                    25 min</button
+                  ><button
+                    class="timer-preset px-4 py-2 rounded-lg font-medium transition"
+                    data-mins="15"
+                  >
+                    15 min</button
+                  ><button
+                    class="timer-preset px-4 py-2 rounded-lg font-medium transition"
+                    data-mins="5"
+                  >
+                    5 min
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI ASSISTANT -->
+            <div id="view-ai" class="view-content hidden">
+              <h1 class="text-2xl font-bold mb-4">AI Assistant</h1>
+              <div
+                class="glass rounded-xl p-5 mb-4 h-96 overflow-y-auto"
+                id="ai-chat-container"
+              >
+                <div id="ai-chat-messages" class="space-y-3">
+                  <div class="ai-message ai-bot rounded-lg p-3">
+                    <p class="text-sm">
+                      👋 Hi! I'm your AI productivity assistant. Tell me about
+                      your tasks, deadlines, or any challenges you're facing.
+                      I'm here to help you plan and organize your work. For
+                      example:<br /><br />• "I have a big presentation due
+                      Friday"<br />• "I'm feeling overwhelmed with my
+                      workload"<br />• "Help me break down building a
+                      website"<br />• "I need to study for an exam"
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-2 mt-3">
+                <input
+                  id="ai-input"
+                  type="text"
+                  placeholder="Type your message..."
+                  class="flex-1"
+                  onkeypress="
+                    if (event.key === 'Enter') window.sendAIMessage();
+                  "
+                /><button
+                  id="ai-send"
+                  class="btn-primary px-4 py-2 rounded-lg"
+                  onclick="window.sendAIMessage()"
+                >
+                  Send
+                </button>
+              </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div id="view-settings" class="view-content hidden">
+              <h1 class="text-2xl font-bold mb-4">Settings</h1>
+              <div class="max-w-2xl space-y-4">
+                <div class="glass rounded-xl p-5">
+                  <h2
+                    class="text-lg font-semibold mb-4 flex items-center gap-2"
+                  >
+                    <i data-lucide="user" class="w-5 h-5 text-blue-500"></i
+                    >Profile
+                  </h2>
+                  <div class="space-y-4">
+                    <div>
+                      <label class="text-sm text-slate-500 block mb-1"
+                        >Full Name</label
+                      ><input id="settings-name" type="text" class="w-full" />
+                    </div>
+                    <div>
+                      <label class="text-sm text-slate-500 block mb-1"
+                        >Email</label
+                      ><input
+                        id="settings-email"
+                        type="email"
+                        disabled
+                        class="w-full opacity-60"
+                      />
+                    </div>
+                    <div>
+                      <label class="text-sm text-slate-500 block mb-1"
+                        >Time Zone</label
+                      ><select id="settings-timezone" class="w-full">
+                        <option value="UTC">
+                          UTC (Coordinated Universal Time)
+                        </option>
+                        <option value="EST">EST (Eastern Standard Time)</option>
+                        <option value="CST">CST (Central Standard Time)</option>
+                        <option value="MST">
+                          MST (Mountain Standard Time)
+                        </option>
+                        <option value="PST">PST (Pacific Standard Time)</option>
+                        <option value="IST">IST (India Standard Time)</option>
+                        <option value="GMT">GMT (Greenwich Mean Time)</option>
+                        <option value="CET">CET (Central European Time)</option>
+                        <option value="EET">EET (Egypt Standard Time)</option>
+                      </select>
+                    </div>
+                    <button
+                      onclick="window.saveSettings()"
+                      class="btn-primary px-4 py-2 rounded-lg text-sm font-medium"
+                    >
+                      Save Changes
+                    </button>
+                  </div>
+                </div>
+                <div class="glass rounded-xl p-5">
+                  <h2
+                    class="text-lg font-semibold mb-4 flex items-center gap-2"
+                  >
+                    <i data-lucide="bell" class="w-5 h-5 text-purple-500"></i
+                    >Notifications
+                  </h2>
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="text-sm font-medium">Task Reminders</p>
+                        <p class="text-xs text-slate-500">
+                          Get notified before task deadlines
+                        </p>
+                      </div>
+                      <button
+                        class="notify-toggle w-12 h-6 rounded-full bg-slate-300 dark:bg-slate-700 relative transition"
+                        data-type="tasks"
+                      >
+                        <div
+                          class="toggle-dot absolute top-1 w-4 h-4 rounded-full bg-white transition-all left-1"
+                        ></div>
+                      </button>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="text-sm font-medium">Focus Timer Alerts</p>
+                        <p class="text-xs text-slate-500">
+                          Sound when timer completes
+                        </p>
+                      </div>
+                      <button
+                        class="notify-toggle w-12 h-6 rounded-full bg-slate-300 dark:bg-slate-700 relative transition"
+                        data-type="focus"
+                      >
+                        <div
+                          class="toggle-dot absolute top-1 w-4 h-4 rounded-full bg-white transition-all left-1"
+                        ></div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="glass rounded-xl p-5">
+                  <h2
+                    class="text-lg font-semibold mb-4 flex items-center gap-2"
+                  >
+                    <i data-lucide="lock" class="w-5 h-5 text-red-500"></i
+                    >Account
+                  </h2>
+                  <div class="space-y-3">
+                    
+                    <div
+                      id="change-password-form"
+                      class="hidden space-y-3 p-4 rounded-xl glass"
+                      style="
+                        background: inherit;
+                        border: 1px solid rgba(148, 163, 184, 0.2);
+                      "
+                    >
+                      <input
+                        id="current-password"
+                        type="password"
+                        placeholder="Current password"
+                        class="w-full text-sm"
+                      />
+                      <input
+                        id="new-password"
+                        type="password"
+                        placeholder="New password"
+                        class="w-full text-sm"
+                      />
+                      <input
+                        id="confirm-password"
+                        type="password"
+                        placeholder="Confirm new password"
+                        class="w-full text-sm"
+                      />
+                      <button
+                        onclick="window.changePassword()"
+                        class="btn-primary w-full py-2.5 rounded-lg text-sm font-medium"
+                      >
+                        Update Password
+                      </button>
+                    </div>
+                    <button
+                      onclick="window.togglePasswordForm()"
+                      class="w-full text-left px-4 py-2 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 transition text-sm text-blue-500"
+                    >
+                      Change Password
+                    </button>
+                  </div>
+                </div>
+                <div class="glass rounded-xl p-5">
+                  <h2
+                    class="text-lg font-semibold mb-4 flex items-center gap-2"
+                  >
+                    <i data-lucide="info" class="w-5 h-5 text-cyan-500"></i
+                    >About
+                  </h2>
+                  <p class="text-sm"><strong>Version:</strong> 2.0.0</p>
+                  <p class="text-sm">
+                    <strong>Joined:</strong>
+                    <span id="joined-date">Nov 2024</span>
+                  </p>
+                  <p class="text-xs text-slate-500 mt-3">
+                    SmartPlanner AI - Your intelligent productivity companion
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <div
+      id="task-modal"
+      class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center"
+    >
+      <div class="glass rounded-2xl p-6 w-full max-w-md">
+        <h2 class="text-lg font-bold mb-4">New Task</h2>
+        <form id="task-form" class="space-y-3">
+          <input id="task-title" placeholder="Task title" required /><select
+            id="task-priority"
+          >
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option></select
+          ><input id="task-due" type="date" /><button
+            type="submit"
+            class="btn-primary w-full py-2 rounded-lg"
+          >
+            Create Task
+          </button>
+        </form>
+        <button
+          onclick="window.closeModals()"
+          class="mt-3 text-sm text-slate-500"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+    <div
+      id="project-modal"
+      class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center"
+    >
+      <div class="glass rounded-2xl p-6 w-full max-w-md">
+        <h2 class="text-lg font-bold mb-4">New Project</h2>
+        <form id="project-form" class="space-y-3">
+          <input id="project-name" placeholder="Project name" required /><input
+            id="project-progress"
+            type="number"
+            min="0"
+            max="100"
+            placeholder="Progress %"
+            class="w-full"
+          /><button type="submit" class="btn-primary w-full py-2 rounded-lg">
+            Create Project
+          </button>
+        </form>
+        <button
+          onclick="window.closeModals()"
+          class="mt-3 text-sm text-slate-500"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+    <div
+      id="logout-modal"
+      class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center"
+    >
+      <div class="glass rounded-2xl p-6 w-full max-w-sm">
+        <h2 class="text-lg font-bold mb-3">Confirm Logout</h2>
+        <button
+          onclick="window.logout()"
+          class="btn-primary w-full py-2 rounded-lg"
+        >
+          Logout</button
+        ><button
+          onclick="window.closeModals()"
+          class="w-full mt-2 text-slate-500"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+    <div
+      id="delete-modal"
+      class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center"
+    >
+      <div class="glass rounded-2xl p-6 w-full max-w-sm">
+        <h2 class="text-lg font-bold text-red-500 mb-3">Delete Account</h2>
+        <p class="text-sm text-slate-500 mb-4">
+          ⚠️ This action cannot be undone.
+        </p>
+        <button
+          onclick="window.confirmDeleteAccount()"
+          class="bg-red-500 text-white px-4 py-2 rounded-lg w-full"
+        >
+          Confirm Delete</button
+        ><button
+          onclick="window.closeModals()"
+          class="w-full mt-2 text-slate-500"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // ============================================
+      // GLOBAL VARIABLES
+      // ============================================
+      let allTasks = [],
+        allProjects = [],
+        currentUser = null,
+        notificationsList = [];
+      let timerInterval = null,
+        timerSeconds = 25 * 60,
+        timerRunning = false;
+      let unreadCount = 0;
+      let notificationSettings = { tasks: true, focus: true };
+
+      // ============================================
+      // HELPER FUNCTIONS
+      // ============================================
+      function showToast(msg, type = "success") {
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i data-lucide="${type === "success" ? "check-circle" : type === "error" ? "alert-circle" : "info"}" class="w-4 h-4 inline mr-2"></i>${msg}`;
+        document.body.appendChild(toast);
+        lucide.createIcons();
+        setTimeout(() => toast.remove(), 3000);
+      }
+
+      function addNotification(msg, type = "info") {
+        const id = Date.now();
+        notificationsList.unshift({
+          id,
+          msg,
+          time: new Date().toLocaleTimeString(),
+          read: false,
+        });
+        unreadCount++;
+        if (notificationsList.length > 50) notificationsList.pop();
+        saveNotifications();
+        updateNotificationBadge();
+        renderNotifications();
+      }
+
+      function updateNotificationBadge() {
+        const badge = document.getElementById("notification-badge");
+        if (unreadCount > 0) {
+          badge.classList.remove("hidden");
+          badge.textContent = unreadCount > 99 ? "99+" : unreadCount;
+        } else {
+          badge.classList.add("hidden");
+        }
+      }
+
+      function renderNotifications() {
+        const container = document.getElementById("notifications-list");
+        if (!container) return;
+        const unreadNotifs = notificationsList.filter((n) => !n.read);
+        if (unreadNotifs.length === 0) {
+          container.innerHTML =
+            '<p class="text-center text-slate-500 text-sm py-4">No new notifications</p>';
+          return;
+        }
+        container.innerHTML = unreadNotifs
+          .slice(0, 10)
+          .map(
+            (n) =>
+              `<div class="p-2 rounded-lg bg-blue-500/10 dark:bg-slate-700/50 text-sm"><p>${n.msg}</p><p class="text-slate-500 text-xs mt-1">${n.time}</p></div>`,
+          )
+          .join("");
+      }
+
+      window.clearAllNotifications = function () {
+        notificationsList.forEach((n) => (n.read = true));
+        unreadCount = 0;
+        saveNotifications();
+        updateNotificationBadge();
+        renderNotifications();
+        showToast("All notifications cleared");
+      };
+
+      window.closeNotificationsPanel = function () {
+        notificationsList.forEach((n) => (n.read = true));
+        unreadCount = 0;
+        updateNotificationBadge();
+        renderNotifications();
+        document.getElementById("notifications-panel").classList.add("hidden");
+      };
+
+      function saveNotifications() {
+        localStorage.setItem(
+          "smartplanner_notifications",
+          JSON.stringify(notificationsList),
+        );
+        localStorage.setItem("smartplanner_unread", unreadCount);
+      }
+
+      function loadNotifications() {
+        const saved = localStorage.getItem("smartplanner_notifications");
+        if (saved) notificationsList = JSON.parse(saved);
+        const savedUnread = localStorage.getItem("smartplanner_unread");
+        if (savedUnread) unreadCount = parseInt(savedUnread);
+        updateNotificationBadge();
+        renderNotifications();
+      }
+
+      // ============================================
+      // DATA PERSISTENCE
+      // ============================================
+      function saveTasks() {
+        localStorage.setItem("smartplanner_tasks", JSON.stringify(allTasks));
+      }
+      function saveProjects() {
+        localStorage.setItem(
+          "smartplanner_projects",
+          JSON.stringify(allProjects),
+        );
+      }
+      function saveSettingsPrefs() {
+        localStorage.setItem(
+          "smartplanner_notification_settings",
+          JSON.stringify(notificationSettings),
+        );
+      }
+
+      function loadData() {
+        const savedTasks = localStorage.getItem("smartplanner_tasks");
+        const savedProjects = localStorage.getItem("smartplanner_projects");
+        const savedSettings = localStorage.getItem(
+          "smartplanner_notification_settings",
+        );
+        allTasks = savedTasks ? JSON.parse(savedTasks) : [];
+        allProjects = savedProjects ? JSON.parse(savedProjects) : [];
+        if (allProjects.length === 0)
+          allProjects = [
+            { id: "p1", name: "Website Redesign", progress: 75 },
+            { id: "p2", name: "Mobile App MVP", progress: 20 },
+          ];
+        if (savedSettings) notificationSettings = JSON.parse(savedSettings);
+        updateNotificationToggles();
+        renderAll();
+      }
+
+      // ============================================
+      // TASK & PROJECT FUNCTIONS
+      // ============================================
+      function addTask(title, priority, dueDate) {
+        const newTask = {
+          id: Date.now().toString(),
+          title,
+          priority,
+          dueDate,
+          completed: false,
+          createdAt: new Date().toISOString(),
+        };
+        allTasks.push(newTask);
+        saveTasks();
+        renderAll();
+        showToast(`Task "${title}" created!`);
+        addNotification(`New task created: "${title}"`);
+      }
+
+      function toggleTask(id) {
+        const task = allTasks.find((t) => t.id === id);
+        if (task) {
+          task.completed = !task.completed;
+          saveTasks();
+          renderAll();
+          if (task.completed) {
+            showToast(`✅ Completed: ${task.title}`);
+            addNotification(`Task completed: "${task.title}"`);
+          }
+        }
+      }
+
+      function deleteTask(id) {
+        const task = allTasks.find((t) => t.id === id);
+        allTasks = allTasks.filter((t) => t.id !== id);
+        saveTasks();
+        renderAll();
+        showToast("Task deleted");
+        if (task) addNotification(`Task deleted: "${task.title}"`);
+      }
+
+      function addProject(name, progress) {
+        const newProject = {
+          id: Date.now().toString(),
+          name,
+          progress: parseInt(progress) || 0,
+        };
+        allProjects.push(newProject);
+        saveProjects();
+        renderAll();
+        showToast(`Project "${name}" created!`);
+        addNotification(`New project created: "${name}"`);
+      }
+
+      function deleteProject(id) {
+        const project = allProjects.find((p) => p.id === id);
+        if (confirm(`Delete project "${project?.name}"?`)) {
+          allProjects = allProjects.filter((p) => p.id !== id);
+          saveProjects();
+          renderAll();
+          showToast("Project deleted");
+          addNotification(`Project "${project?.name}" deleted`);
+        }
+      }
+
+      function updateProjectProgress(id, value) {
+        const project = allProjects.find((p) => p.id === id);
+        if (project) {
+          project.progress = parseInt(value);
+          saveProjects();
+          renderAll();
+        }
+      }
+
+      // ============================================
+      // STATISTICS & CHARTS
+      // ============================================
+      function getWeeklyProgress() {
+        const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const today = new Date();
+        const weekData = [];
+        for (let i = 6; i >= 0; i--) {
+          const date = new Date(today);
+          date.setDate(today.getDate() - i);
+          const dateStr = date.toISOString().split("T")[0];
+          const completedOnDay = allTasks.filter(
+            (t) =>
+              t.completed &&
+              t.completedAt &&
+              t.completedAt.split("T")[0] === dateStr,
+          ).length;
+          weekData.push({
+            day: days[date.getDay()],
+            completed: completedOnDay,
+            isToday: i === 0,
+          });
+        }
+        return weekData;
+      }
+
+      function calculateProductivityScore() {
+        const completed = allTasks.filter((t) => t.completed).length;
+        const total = allTasks.length;
+        if (total === 0) return 0;
+        const baseScore = (completed / total) * 100;
+        const highPriorityBonus = Math.min(
+          20,
+          allTasks.filter((t) => t.completed && t.priority === "high").length *
+            5,
+        );
+        return Math.min(100, Math.floor(baseScore + highPriorityBonus));
+      }
+
+      function renderCalendar() {
+        const container = document.getElementById("calendar-days");
+        if (!container) return;
+        const now = new Date();
+        const year = now.getFullYear(),
+          month = now.getMonth();
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let html = "";
+        for (let i = 0; i < firstDay; i++) html += "<div></div>";
+        for (let d = 1; d <= daysInMonth; d++) {
+          const isToday = d === now.getDate();
+          const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const hasTasks = allTasks.some((t) => t.dueDate === dateStr);
+          html += `<div class="text-center py-2 rounded-lg text-sm cursor-pointer hover:bg-blue-500/20 transition ${isToday ? "bg-blue-500 text-white font-bold" : ""} relative">${d}${hasTasks ? '<span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-1 h-1 rounded-full bg-cyan-500"></span>' : ""}</div>`;
+        }
+        container.innerHTML = html;
+      }
+
+      // ============================================
+      // RENDER ALL
+      // ============================================
+      function renderAll() {
+        const completed = allTasks.filter((t) => t.completed).length;
+        const pending = allTasks.filter((t) => !t.completed).length;
+        const urgent = allTasks.filter(
+          (t) => !t.completed && t.priority === "high",
+        ).length;
+        const productivity = calculateProductivityScore();
+        document.getElementById("stat-completed").innerText = completed;
+        document.getElementById("stat-pending").innerText = pending;
+        document.getElementById("stat-projects").innerText = allProjects.length;
+        document.getElementById("urgent-badge").innerHTML = `${urgent} urgent`;
+        document.getElementById("productivity-score").innerHTML =
+          `${productivity}<span class="text-sm">%</span>`;
+        const trend = productivity > 50 ? "↑" : "↓";
+        document.getElementById("productivity-trend").innerHTML =
+          `${trend}${Math.abs(productivity - 50)}%`;
+
+        const highCount = allTasks.filter(
+          (t) => t.priority === "high" && !t.completed,
+        ).length;
+        const mediumCount = allTasks.filter(
+          (t) => t.priority === "medium" && !t.completed,
+        ).length;
+        const lowCount = allTasks.filter(
+          (t) => t.priority === "low" && !t.completed,
+        ).length;
+        document.getElementById("analytics-high").innerText = highCount;
+        document.getElementById("analytics-medium").innerText = mediumCount;
+        document.getElementById("analytics-low").innerText = lowCount;
+        const totalActive = highCount + mediumCount + lowCount;
+        const completionPercent =
+          totalActive === 0
+            ? 100
+            : Math.floor((completed / (completed + totalActive)) * 100);
+        document.getElementById("completion-bar").style.width =
+          `${completionPercent}%`;
+        document.getElementById("completion-percent").innerText =
+          `${completionPercent}%`;
+
+        const dashboardTasks = document.getElementById("dashboard-tasks");
+        if (dashboardTasks)
+          dashboardTasks.innerHTML =
+            allTasks
+              .filter((t) => !t.completed)
+              .slice(0, 5)
+              .map(
+                (t) =>
+                  `<div class="flex items-center gap-3 p-2 rounded-lg bg-slate-100 dark:bg-slate-800/50"><button onclick="window.toggleTask('${t.id}')" class="w-5 h-5 rounded-full border-2 ${t.completed ? 'bg-green-500 border-green-500' : 'border-slate-600 dark:border-slate-500'} hover:border-blue-500 transition"></button><span class="text-xs px-2 py-0.5 rounded-full ${t.priority === "high" ? "bg-red-500/20 text-red-500" : t.priority === "medium" ? "bg-blue-500/20 text-blue-500" : "bg-green-500/20 text-green-500"}">${t.priority}</span></div>`,
+              )
+              .join("") ||
+            '<p class="text-center text-slate-500 py-4">No pending tasks</p>';
+
+        const tasksList = document.getElementById("tasks-list");
+        if (tasksList)
+          tasksList.innerHTML = allTasks
+            .map(
+              (t) =>
+                `<div class="flex items-center gap-3 p-3 glass rounded-lg"><button onclick="window.toggleTask('${t.id}')" class="w-5 h-5 rounded-full border-2 ${t.completed ? "bg-green-500 border-green-500" : "border-slate-400"}"></button><div class="flex-1"><p class="${t.completed ? "line-through text-slate-500" : ""}">${t.title}</p><p class="text-xs text-slate-500">${t.priority} • ${t.dueDate || "No date"}</p></div><button onclick="window.deleteTask('${t.id}')" class="text-red-500 text-sm">Delete</button></div>`,
+            )
+            .join("");
+
+        const projectsList = document.getElementById("projects-list");
+        if (projectsList)
+          projectsList.innerHTML = allProjects
+            .map(
+              (p) =>
+                `<div class="glass rounded-xl p-5"><div class="flex justify-between items-start mb-3"><h3 class="font-semibold">${p.name}</h3><button onclick="window.deleteProject('${p.id}')" class="text-red-500 text-sm">Delete</button></div><div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 mb-2"><div class="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all" style="width:${p.progress}%"></div></div><p class="text-xs text-slate-500">${p.progress}% complete</p><div class="mt-3"><input type="range" min="0" max="100" value="${p.progress}" class="w-full" onchange="window.updateProjectProgress('${p.id}', this.value)"></div></div>`,
+            )
+            .join("");
+
+        const weekData = getWeeklyProgress();
+        const chartContainer = document.getElementById("weekly-chart");
+        if (chartContainer)
+          chartContainer.innerHTML = weekData
+            .map(
+              (d) =>
+                `<div class="flex-1 flex flex-col items-center gap-1"><div class="w-full ${d.isToday ? "bg-gradient-to-t from-blue-500 to-purple-500" : "bg-blue-500/60 dark:bg-blue-500/40"} rounded-t" style="height:${Math.min(120, d.completed * 20)}px"></div><span class="text-xs ${d.isToday ? "text-blue-500 font-bold" : "text-slate-500"}">${d.day}</span></div>`,
+            )
+            .join("");
+
+        renderCalendar();
+      }
+
+      // ============================================
+      // FOCUS MODE WITH SOUND
+      // ============================================
+      function playBeep() {
+        try {
+          const audio = new Audio("data:audio/wav;base64,U3RlYWx0aCBzb3VuZA==");
+          audio.play().catch(() => {});
+        } catch (e) {}
+      }
+
+      function updateTimerDisplay() {
+        document.getElementById("timer-display").innerText =
+          `${String(Math.floor(timerSeconds / 60)).padStart(2, "0")}:${String(timerSeconds % 60).padStart(2, "0")}`;
+      }
+
+      document
+        .getElementById("timer-start")
+        ?.addEventListener("click", function () {
+          if (timerRunning) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            this.innerText = "Start";
+          } else {
+            timerRunning = true;
+            this.innerText = "Pause";
+            timerInterval = setInterval(() => {
+              if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                document.getElementById("timer-start").innerText = "Start";
+                playBeep();
+                showToast(
+                  "🔔 Focus session complete! Time for a break!",
+                  "info",
+                );
+                addNotification("Focus timer completed! Great work! 🎯");
+                if (notificationSettings.focus) playBeep();
+              } else {
+                timerSeconds--;
+                updateTimerDisplay();
+              }
+            }, 1000);
+          }
+        });
+
+      document.getElementById("timer-reset")?.addEventListener("click", () => {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        timerSeconds = 25 * 60;
+        updateTimerDisplay();
+        document.getElementById("timer-start").innerText = "Start";
+      });
+
+      document.querySelectorAll(".timer-preset").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          timerSeconds = parseInt(btn.dataset.mins) * 60;
+          updateTimerDisplay();
+          document.getElementById("timer-start").innerText = "Start";
+        }),
+      );
+
+      // ============================================
+      // AI ASSISTANT - CONVERSATIONAL
+      // ============================================
+      window.sendAIMessage = function () {
+        const input = document.getElementById("ai-input");
+        const message = input.value.trim();
+        if (!message) return;
+        const messagesContainer = document.getElementById("ai-chat-messages");
+        messagesContainer.innerHTML += `<div class="ai-message ai-user rounded-lg p-3" style="background:#2563EB; color:white; margin-left:auto; max-width:85%"><p class="text-sm">${escapeHtml(message)}</p></div>`;
+        input.value = "";
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        setTimeout(() => processAIResponse(message), 500);
+      };
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function (m) {
+          if (m === "&") return "&amp;";
+          if (m === "<") return "&lt;";
+          if (m === ">") return "&gt;";
+          return m;
+        });
+      }
+
+      function processAIResponse(userMessage) {
+        const lowerMsg = userMessage.toLowerCase();
+        let response = "";
+
+        if (
+          lowerMsg.includes("overwhelm") ||
+          lowerMsg.includes("stressed") ||
+          lowerMsg.includes("too much")
+        ) {
+          response = `😌 I understand you're feeling overwhelmed. Let's break this down together. Can you tell me what your top 3 priorities are right now? I can help you organize them into manageable steps.`;
+        } else if (
+          lowerMsg.includes("presentation") ||
+          lowerMsg.includes("meeting") ||
+          lowerMsg.includes("deadline") ||
+          lowerMsg.includes("due")
+        ) {
+          const taskName = userMessage.substring(0, 40);
+          response = `📅 I can help with that "${taskName}"! Let me suggest a plan:
+1. Break it down into smaller parts
+2. Set mini-deadlines for each part
+3. Schedule time blocks in your calendar
+
+Would you like me to create a task for this? Just say "yes" and I'll add it to your tasks.`;
+        } else if (
+          lowerMsg.includes("website") ||
+          lowerMsg.includes("build") ||
+          lowerMsg.includes("create")
+        ) {
+          response = `💻 Building a website is exciting! Here's a suggested workflow:
+• Planning & wireframing (2 days)
+• Design phase (3 days)
+• Development (5 days)
+• Testing & deployment (2 days)
+
+Want me to add these as tasks? Just say "add website tasks" and I'll create them.`;
+        } else if (
+          lowerMsg.includes("exam") ||
+          lowerMsg.includes("study") ||
+          lowerMsg.includes("test")
+        ) {
+          response = `📚 Great! For exam preparation, I recommend:
+• Create a study schedule
+• Break topics into daily chunks
+• Include practice tests
+• Set review sessions
+
+Tell me your exam date, and I'll help create a study plan!`;
+        } else if (
+          lowerMsg.includes("yes") ||
+          lowerMsg.includes("add") ||
+          lowerMsg.includes("create task")
+        ) {
+          if (userMessage.includes("website")) {
+            addTask("Research and planning for website", "high", "");
+            addTask("Design website mockups", "high", "");
+            addTask("Develop core features", "medium", "");
+            response =
+              "✅ I've added 3 tasks for your website project to your task list! You can see them in the Tasks tab. Let me know if you need anything else!";
+          } else {
+            const taskTitle =
+              userMessage.replace(/yes|add|create task|please/gi, "").trim() ||
+              "New task";
+            addTask(taskTitle, "medium", "");
+            response = `✅ I've added "${taskTitle}" to your task list. You can view and manage it in the Tasks tab. Need anything else?`;
+          }
+        } else if (
+          lowerMsg.includes("hello") ||
+          lowerMsg.includes("hi") ||
+          lowerMsg.includes("hey")
+        ) {
+          response = `👋 Hello! I'm your AI productivity assistant. How can I help you today? You can tell me about:
+• Deadlines you have coming up
+• Projects you're working on
+• Tasks you need help organizing
+• Or just ask for productivity tips!`;
+        } else {
+          response = `🤖 Thanks for sharing! Here's how I can help with "${userMessage.substring(0, 50)}...":
+
+1️⃣ Break it down into smaller, actionable steps
+2️⃣ Set realistic deadlines for each step
+3️⃣ Prioritize what's most important first
+
+Would you like me to create a task for this? Just say "yes" or tell me more details!`;
+        }
+
+        const messagesContainer = document.getElementById("ai-chat-messages");
+        messagesContainer.innerHTML += `<div class="ai-message ai-bot rounded-lg p-3" style="background:#1E293B; border:1px solid #334155; max-width:85%"><p class="text-sm">${response}</p></div>`;
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+
+      // ============================================
+      // AUTHENTICATION
+      // ============================================
+      function showAuthScreen() {
+        document.getElementById("auth-container").classList.remove("hidden");
+        document.getElementById("app").classList.add("hidden");
+      }
+
+      function showAppScreen() {
+        document.getElementById("auth-container").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        loadData();
+        loadNotifications();
+        lucide.createIcons();
+      }
+
+      function loginUser(email, password) {
+        const users = JSON.parse(
+          localStorage.getItem("smartplanner_users") || "[]",
+        );
+        const user = users.find(
+          (u) => u.email === email && u.password === password,
+        );
+        if (!user) {
+          showToast("Invalid credentials", "error");
+          return;
+        }
+        currentUser = user;
+        localStorage.setItem(
+          "smartplanner_current_user",
+          JSON.stringify(currentUser),
+        );
+        document.getElementById("user-name-sidebar").innerText =
+          currentUser.name;
+        document.getElementById("user-avatar").innerText = currentUser.name
+          .charAt(0)
+          .toUpperCase();
+        document.getElementById("settings-name").value = currentUser.name;
+        document.getElementById("settings-email").value = currentUser.email;
+        showAppScreen();
+        showToast(`Welcome back ${currentUser.name}!`);
+      }
+
+      function signupUser(name, email, password) {
+        if (password.length < 8) {
+          showToast("Password must be at least 8 characters", "error");
+          return;
+        }
+        const users = JSON.parse(
+          localStorage.getItem("smartplanner_users") || "[]",
+        );
+        if (users.find((u) => u.email === email)) {
+          showToast("Email already exists", "error");
+          return;
+        }
+        const newUser = { name, email, password };
+        users.push(newUser);
+        localStorage.setItem("smartplanner_users", JSON.stringify(users));
+        currentUser = newUser;
+        localStorage.setItem(
+          "smartplanner_current_user",
+          JSON.stringify(currentUser),
+        );
+        document.getElementById("user-name-sidebar").innerText =
+          currentUser.name;
+        document.getElementById("user-avatar").innerText = currentUser.name
+          .charAt(0)
+          .toUpperCase();
+        showAppScreen();
+        showToast(`Welcome ${name}! Your account has been created.`);
+      }
+
+      window.logout = function () {
+        localStorage.removeItem("smartplanner_current_user");
+        currentUser = null;
+        document.getElementById("logout-modal")?.classList.add("hidden");
+        showAuthScreen();
+        showToast("Logged out successfully");
+      };
+
+      window.saveSettings = function () {
+        if (currentUser) {
+          currentUser.name = document.getElementById("settings-name").value;
+          localStorage.setItem(
+            "smartplanner_current_user",
+            JSON.stringify(currentUser),
+          );
+          document.getElementById("user-name-sidebar").innerText =
+            currentUser.name;
+          showToast("Settings saved!");
+        }
+      };
+
+      window.deleteAccount = function () {
+        document.getElementById("delete-modal").classList.remove("hidden");
+      };
+
+      window.confirmDeleteAccount = function () {
+        if (confirm("Are you absolutely sure? This cannot be undone.")) {
+          localStorage.clear();
+          window.logout();
+          showToast("Account deleted successfully");
+        }
+      };
+
+      window.closeModals = function () {
+        const modals = [
+          "logout-modal",
+          "delete-modal",
+          "task-modal",
+          "project-modal",
+        ];
+        modals.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
+        });
+        const passwordForm = document.getElementById("change-password-form");
+        if (passwordForm) passwordForm.classList.add("hidden");
+      };
+
+      window.showLogoutConfirm = function () {
+        document.getElementById("logout-modal").classList.remove("hidden");
+      };
+
+      window.togglePasswordForm = function () {
+        document
+          .getElementById("change-password-form")
+          .classList.toggle("hidden");
+      };
+
+      window.changePassword = function () {
+        const current = document.getElementById("current-password").value;
+        const newPass = document.getElementById("new-password").value;
+        const confirm = document.getElementById("confirm-password").value;
+        if (!current || !newPass || !confirm) {
+          showToast("Please fill all fields", "error");
+          return;
+        }
+        if (newPass !== confirm) {
+          showToast("Passwords do not match", "error");
+          return;
+        }
+        if (newPass.length < 8) {
+          showToast("Password must be at least 8 characters", "error");
+          return;
+        }
+        showToast("Password updated successfully!");
+        document.getElementById("change-password-form").classList.add("hidden");
+        document.getElementById("current-password").value = "";
+        document.getElementById("new-password").value = "";
+        document.getElementById("confirm-password").value = "";
+      };
+
+      // ============================================
+      // NOTIFICATION TOGGLES
+      // ============================================
+      function updateNotificationToggles() {
+        document.querySelectorAll(".notify-toggle").forEach((btn) => {
+          const type = btn.dataset.type;
+          const enabled = notificationSettings[type];
+          const dot = btn.querySelector(".toggle-dot");
+          if (enabled) {
+            dot.style.transform = "translateX(24px)";
+            btn.classList.add("bg-blue-500");
+            btn.classList.remove("bg-slate-300", "dark:bg-slate-700");
+          } else {
+            dot.style.transform = "translateX(0)";
+            btn.classList.remove("bg-blue-500");
+            btn.classList.add("bg-slate-300", "dark:bg-slate-700");
+          }
+        });
+      }
+
+      document.querySelectorAll(".notify-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const type = btn.dataset.type;
+          notificationSettings[type] = !notificationSettings[type];
+          saveSettingsPrefs();
+          updateNotificationToggles();
+          showToast(
+            `${type === "tasks" ? "Task reminders" : "Focus alerts"} ${notificationSettings[type] ? "enabled" : "disabled"}`,
+          );
+        });
+      });
+
+      // ============================================
+      // THEME TOGGLE
+      // ============================================
+      function toggleTheme() {
+        const isDark = document.body.classList.contains("dark-mode");
+        if (isDark) {
+          document.body.classList.remove("dark-mode");
+          document.body.classList.add("light-mode");
+          document.getElementById("theme-knob").style.transform =
+            "translateX(24px)";
+          localStorage.setItem("theme", "light");
+        } else {
+          document.body.classList.remove("light-mode");
+          document.body.classList.add("dark-mode");
+          document.getElementById("theme-knob").style.transform =
+            "translateX(0)";
+          localStorage.setItem("theme", "dark");
+        }
+      }
+
+      document
+        .getElementById("theme-toggle")
+        ?.addEventListener("click", toggleTheme);
+
+      // ============================================
+      // NAVIGATION
+      // ============================================
+      window.switchView = function (view) {
+        document
+          .querySelectorAll(".view-content")
+          .forEach((v) => v.classList.add("hidden"));
+        const targetView = document.getElementById(`view-${view}`);
+        if (targetView) targetView.classList.remove("hidden");
+        document
+          .querySelectorAll(".sidebar-item[data-view]")
+          .forEach((item) => {
+            item.classList.toggle("active", item.dataset.view === view);
+          });
+        document.getElementById("sidebar")?.classList.add("-translate-x-full");
+        lucide.createIcons();
+      };
+
+      document.querySelectorAll(".sidebar-item[data-view]").forEach((item) => {
+        item.addEventListener("click", () =>
+          window.switchView(item.dataset.view),
+        );
+      });
+
+      document.getElementById("menu-toggle")?.addEventListener("click", () => {
+        document
+          .getElementById("sidebar")
+          ?.classList.toggle("-translate-x-full");
+      });
+
+      document.getElementById("add-task-btn")?.addEventListener("click", () => {
+        document.getElementById("task-modal")?.classList.remove("hidden");
+      });
+
+      document
+        .getElementById("add-project-btn")
+        ?.addEventListener("click", () => {
+          document.getElementById("project-modal")?.classList.remove("hidden");
+        });
+
+      document.getElementById("task-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        addTask(
+          document.getElementById("task-title").value,
+          document.getElementById("task-priority").value,
+          document.getElementById("task-due").value,
+        );
+        document.getElementById("task-modal").classList.add("hidden");
+        e.target.reset();
+      });
+
+      document
+        .getElementById("project-form")
+        ?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          addProject(
+            document.getElementById("project-name").value,
+            document.getElementById("project-progress").value,
+          );
+          document.getElementById("project-modal").classList.add("hidden");
+          e.target.reset();
+        });
+
+      document
+        .getElementById("notifications-btn")
+        ?.addEventListener("click", () => {
+          document
+            .getElementById("notifications-panel")
+            .classList.toggle("hidden");
+        });
+
+      document
+        .getElementById("search-input")
+        ?.addEventListener("input", (e) => {
+          const term = e.target.value.toLowerCase();
+          const filtered = allTasks.filter((t) =>
+            t.title.toLowerCase().includes(term),
+          );
+          document.getElementById("tasks-list").innerHTML = filtered
+            .map(
+              (t) =>
+                `<div class="flex items-center gap-3 p-3 glass rounded-lg"><button onclick="window.toggleTask('${t.id}')" class="w-5 h-5 rounded-full border-2 ${t.completed ? "bg-green-500 border-green-500" : "border-slate-400"}"></button><div class="flex-1">${t.title}</div><button onclick="window.deleteTask('${t.id}')" class="text-red-500 text-sm">Delete</button></div>`,
+            )
+            .join("");
+        });
+
+      // ============================================
+      // EVENT LISTENERS FOR AUTH
+      // ============================================
+      document.getElementById("login-btn")?.addEventListener("click", () => {
+        loginUser(
+          document.getElementById("login-email").value,
+          document.getElementById("login-password").value,
+        );
+      });
+
+      document.getElementById("signup-btn")?.addEventListener("click", () => {
+        signupUser(
+          document.getElementById("signup-name").value,
+          document.getElementById("signup-email").value,
+          document.getElementById("signup-password").value,
+        );
+      });
+
+      document
+        .getElementById("switch-signup")
+        ?.addEventListener("click", () => {
+          document.getElementById("login-view").classList.add("hidden");
+          document.getElementById("signup-view").classList.remove("hidden");
+        });
+
+      document.getElementById("switch-login")?.addEventListener("click", () => {
+        document.getElementById("signup-view").classList.add("hidden");
+        document.getElementById("login-view").classList.remove("hidden");
+      });
+
+      // ============================================
+      // INITIALIZATION
+      // ============================================
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light") {
+        document.body.classList.remove("dark-mode");
+        document.body.classList.add("light-mode");
+        document
+          .getElementById("theme-knob")
+          ?.setAttribute("style", "transform:translateX(24px)");
+      } else {
+        document.body.classList.add("dark-mode");
+        document.body.classList.remove("light-mode");
+      }
+
+      const savedUser = localStorage.getItem("smartplanner_current_user");
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        document.getElementById("user-name-sidebar").innerText =
+          currentUser.name;
+        document.getElementById("user-avatar").innerText = currentUser.name
+          .charAt(0)
+          .toUpperCase();
+        document.getElementById("settings-name").value = currentUser.name;
+        document.getElementById("settings-email").value = currentUser.email;
+        showAppScreen();
+      } else {
+        showAuthScreen();
+      }
+
+      document.getElementById("joined-date").innerText =
+        new Date().toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+        });
+      lucide.createIcons();
+
+      // Make functions globally available
+      window.toggleTask = toggleTask;
+      window.deleteTask = deleteTask;
+      window.deleteProject = deleteProject;
+      window.updateProjectProgress = updateProjectProgress;
+      window.addTask = addTask;
+      window.sendAIMessage = sendAIMessage;
+    </script>
+  </body>
+</html>
